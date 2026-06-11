@@ -1,5 +1,6 @@
 package service;
 
+
 import mapper.SubmissionMapper;
 
 public class SubmissionService {
@@ -14,5 +15,15 @@ public class SubmissionService {
     // 查历史
     public void history(int userId) {
         mapper.getHistory(userId);
+    }
+
+    // 更新判题结果
+    public void updateResult(int submissionId, String status, Integer runTime, Integer memoryUsed) {
+        mapper.updateJudgementResult(submissionId, status, runTime, memoryUsed);
+    }
+
+    // 生成排行榜
+    public void showRanking() {
+        mapper.showRanking();
     }
 }
