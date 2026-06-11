@@ -6,7 +6,8 @@ import java.sql.SQLException;
 
 public class DBUtil {
 
-    private static final String URL = "jdbc:mysql://10.195.152.74:3306/oj_system";
+    // 数据库连接信息
+    private static final String URL = "jdbc:mysql://localhost:3306/oj_system";
     private static final String USER = "oj_user";
     private static final String PASSWORD = "YourStrongPassword123!";
 
@@ -22,4 +23,3 @@ public class DBUtil {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 }
-
