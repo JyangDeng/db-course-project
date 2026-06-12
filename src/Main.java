@@ -37,6 +37,12 @@ public class Main {
         // 2. 查询历史
         service.history(1);
 
+        // 3. 更新判题结果
+        service.updateResult(1, "Accepted", 120, 2560);
+        
+        // 4. 生成排行榜
+        service.showRanking();
+
         //实例化Mapper,调用方法获取题目统计数据
         ProblemStatisticsMapper statsMapper = new ProblemStatisticsMapper();
 
