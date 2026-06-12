@@ -22,4 +22,4 @@ javac -cp "lib/mysql-connector-j-8.0.33.jar" -d out $(find src -name "*.java")
 java -cp "out:lib/mysql-connector-j-8.0.33.jar" Main
 ```
 
-说明：本模块演示课程设计中的数据库 CRUD 和查询逻辑。为了直观，密码字段直接保存明文；真实系统应改为加盐哈希。
+说明：本模块是课程设计中的数据库 CRUD 和查询逻辑的应用。为了直观，密码字段直接保存明文；真实系统应改为加盐哈希。
