@@ -1,28 +1,46 @@
 package service;
 
-
 import mapper.SubmissionMapper;
 
+/**
+ * 提交相关的业务逻辑层。
+ */
 public class SubmissionService {
 
-    SubmissionMapper mapper = new SubmissionMapper();
+    private final SubmissionMapper mapper = new SubmissionMapper();
 
-    // 提交代码
-    public void submit(int userId, int problemId, String code, String language) {
-        mapper.insertSubmission(userId, problemId, code, language);
+    /**
+     * 提交代码。
+     *
+     * @return 新生成的 submission_id
+     */
+    public long submit(int userId, int problemId, String code, String language) {
+        if (code == null || code.trim().isEmpty()) {
+            throw new IllegalArgumentException("提交失败：代码不能为空");
+        }
+        if (language == null || language.trim().isEmpty()) {
+            throw new IllegalArgumentException("提交失败：语言不能为空");
+        }
+        return mapper.insertSubmission(userId, problemId, code, language.trim());
     }
 
-    // 查历史
     public void history(int userId) {
-        mapper.getHistory(userId);
+        mapper.printHistory(userId);
     }
 
-    // 更新判题结果
-    public void updateResult(int submissionId, String status, Integer runTime, Integer memoryUsed) {
-        mapper.updateJudgementResult(submissionId, status, runTime, memoryUsed);
+    /**
+     * 回写判题结果。
+     *
+     * @return 是否命中记录
+     */
+    public boolean updateResult(long submissionId, String status,
+                                Integer execTimeMs, Integer memoryKb) {
+        if (status == null || status.trim().isEmpty()) {
+            throw new IllegalArgumentException("判题结果不能为空");
+        }
+        return mapper.updateJudgementResult(submissionId, status.trim(), execTimeMs, memoryKb);
     }
 
-    // 生成排行榜
     public void showRanking() {
         mapper.showRanking();
     }

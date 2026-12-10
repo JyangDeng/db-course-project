@@ -1,57 +1,82 @@
+import entity.ProblemStatistics;
 import entity.User;
+import mapper.ProblemStatisticsMapper;
 import service.ProblemService;
+import service.SubmissionService;
 import service.UserService;
 
+import java.util.List;
+
+/**
+ * 演示入口：注册/登录 → 题目浏览 → 提交 → 历史 → 判题回写 → 排行榜 → 通过率统计。
+ *
+ * <p>运行前请先执行 {@code sql/create.sql} 与 {@code sql/init.sql}，
+ * 并设置环境变量 OJ_DB_PASSWORD（见 README）。
+ */
 public class Main {
 
     public static void main(String[] args) {
+
         UserService userService = new UserService();
         ProblemService problemService = new ProblemService();
+        SubmissionService submissionService = new SubmissionService();
 
-        // 1. 用户注册
-        userService.register("linketong", "123456", "student");
+        // ============ 1. 登录，账号不存在则先注册 ============
+        String username = "demo01";
+        String password = "123456";
 
-        // 2. 用户登录
-        User loginUser = userService.login("linketong", "123456");
-
-        if (loginUser != null) {
-            System.out.println("当前登录用户：" + loginUser.getUsername());
+        User loginUser = userService.login(username, password);
+        if (loginUser == null) {
+            userService.register(username, password, "student");
+            loginUser = userService.login(username, password);
         }
 
-        // 3. 浏览全部题目列表
-        problemService.showAllProblems();
+        if (loginUser == null) {
+            System.out.println("登录失败，演示终止。请确认已执行 sql/create.sql 与 sql/init.sql。");
+            return;
+        }
+        System.out.println("当前登录用户：" + loginUser.getUsername()
+                + "（user_id=" + loginUser.getUserId() + ", role=" + loginUser.getRole() + "）");
 
-        // 4. 按难度浏览题目列表
+        // ============ 2. 浏览题目 ============
+        problemService.showAllProblems();
         problemService.showProblemsByDifficulty("Easy");
 
-        SubmissionService service = new SubmissionService();
-
-        // 1. 提交代码
-        service.submit(
-                1,
+        // ============ 3. 提交代码，拿回真实 submission_id ============
+        long submissionId = submissionService.submit(
+                loginUser.getUserId(),
                 1,
                 "print('hello world')",
                 "Python"
         );
+        System.out.println("提交成功，submission_id=" + submissionId);
 
-        // 2. 查询历史
-        service.history(1);
+        // ============ 4. 提交历史 ============
+        submissionService.history(loginUser.getUserId());
 
-        // 3. 更新判题结果
-        service.updateResult(1, "Accepted", 120, 2560);
-        
-        // 4. 生成排行榜
-        service.showRanking();
+        // ============ 5. 回写判题结果 ============
+        boolean updated = submissionService.updateResult(submissionId, "Accepted", 120, 2560);
+        if (!updated) {
+            System.out.println("未找到 submission_id=" + submissionId);
+        }
 
-        //实例化Mapper,调用方法获取题目统计数据
-        ProblemStatisticsMapper statsMapper = new ProblemStatisticsMapper();
+        // ============ 6. 排行榜 ============
+        submissionService.showRanking();
 
-        // 获取数据
-        List<ProblemStatistics> allStats = statsMapper.getAllStatistics();
+        // ============ 7. 题目通过率（读视图） ============
+        List<ProblemStatistics> stats = new ProblemStatisticsMapper().getAllStatistics();
 
-        // 打印测试一下
-        for (ProblemStatistics s : allStats) {
-            System.out.println("题目：" + s.getTitle() + " | 通过率：" + s.getPassRate());
+        System.out.println("\n===== 题目通过率 =====");
+        if (stats.isEmpty()) {
+            System.out.println("暂无统计数据。");
+        }
+        for (ProblemStatistics s : stats) {
+            System.out.println(
+                    s.getProblemId() + "\t"
+                            + s.getTitle() + "\t"
+                            + s.getAcceptedSubmit() + "/" + s.getTotalSubmit() + "\t"
+                            + s.getPassRate()
+            );
         }
     }
 }
